@@ -1,0 +1,600 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>奶蛙找廁所</title>
+<meta name="claude:search" content="奶蛙找廁所是一個校園廁所評鑑網站。可以用塔羅牌隨機抽出一間商學院大樓 1 到 12 樓的廁所，並就清潔程度、氣味、空間、設施四項各打一到五顆星，排行榜會即時更新。奶黃色調、粗黑描邊的卡通插畫風格，主角是奶蛙，一隻奶黃色、圓滾滾、綠眼睛的小公仔。也可以叫廁所排行榜、廁所塔羅、toilet rating。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Chiron+GoRound+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 漫畫格子感 — 粗描邊色塊面板堆疊，頂部跑馬燈排名，首頁 hero → 塔羅入口＋滾動排行榜雙欄 */
+:root{
+  --butter:#F7DF6E;      /* 奶黃，主色（參考黃色公仔） */
+  --cream:#FFF6D2;       /* 奶油底 */
+  --milk:#FFFCEE;        /* 最淺，卡片面 */
+  --ink:#3B2A1C;         /* 深可可描邊 */
+  --pond:#7FCBA4;        /* 池塘綠，青蛙世界的輔色 */
+  --berry:#F2785C;       /* 莓果橘紅，強調 */
+  --sky:#9CC9EE;         /* 天空藍，點綴 */
+  --muted:#7A6450;
+  --f-disp:"Bagel Fat One","Chiron GoRound TC","Noto Sans TC",system-ui,sans-serif;
+  --f-zh:"Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --line:3px solid var(--ink);
+  --pop:5px 5px 0 var(--ink);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;
+  background-image:radial-gradient(var(--butter) 1.4px,transparent 1.6px);background-size:22px 22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ticker */
+.ticker{background:var(--ink);color:var(--butter);overflow:hidden;white-space:nowrap;font-family:var(--f-zh);font-weight:700;font-size:13px;padding-block:7px;position:relative}
+.ticker-track{display:inline-flex;gap:40px;animation:tick 40s linear infinite;padding-left:100%}
+.ticker-track span b{color:var(--milk);font-family:var(--f-disp);font-weight:400;margin-right:6px}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* header */
+claude-header,.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px;
+  --claude-font-family:var(--f-body);--claude-color:var(--ink);--claude-background:var(--milk);--claude-radius:999px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto}
+.logo img{width:46px;height:46px;object-fit:contain}
+.logo-t{display:flex;flex-direction:column;line-height:1.05}
+.logo-t strong{font-family:var(--f-zh);font-weight:900;font-size:22px;letter-spacing:.04em}
+.logo-t small{font-family:var(--f-disp);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{font-family:var(--f-zh);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:var(--milk);border:var(--line);border-radius:999px;padding:5px 14px}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--butter)}
+
+/* panels */
+.panel{background:var(--milk);border:var(--line);border-radius:22px;box-shadow:var(--pop)}
+.eyebrow{font-family:var(--f-disp);font-size:13px;letter-spacing:.14em;color:var(--berry);text-transform:uppercase}
+h1,h2,h3{font-family:var(--f-zh);font-weight:900;margin:0;text-wrap:balance;line-height:1.2}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-zh);font-weight:900;font-size:17px;text-decoration:none;color:var(--ink);background:var(--berry);border:var(--line);border-radius:999px;padding:12px 24px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.alt{background:var(--butter)}
+.btn.ghost{background:var(--milk)}
+
+/* hero */
+.hero{margin-top:6px;background:var(--butter);border:var(--line);border-radius:28px;box-shadow:var(--pop);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:12px;overflow:hidden;position:relative;padding:36px 40px}
+.hero-art::before{content:"";position:absolute;left:50%;top:54%;width:min(340px,92%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--pond);border:var(--line)}
+.hero > *{position:relative;z-index:1;min-width:0}
+.hero h1{font-size:clamp(34px,5.4vw,60px);letter-spacing:.02em}
+.hero h1 em{font-style:normal;background:var(--milk);border:var(--line);border-radius:14px;padding:0 10px;display:inline-block;transform:rotate(-2deg)}
+.hero p{font-size:16px;max-width:30em;margin:16px 0 22px}
+.hero-art{display:flex;justify-content:center;position:relative}
+.hero-art .frog{position:relative;width:min(290px,84%);height:auto;animation:bob 3.2s ease-in-out infinite}
+.bubble{position:absolute;top:-6%;left:-4%;background:var(--milk);border:var(--line);border-radius:18px;padding:8px 14px;font-family:var(--f-zh);font-weight:900;font-size:16px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-5deg)}
+.bubble::after{content:"";position:absolute;right:18px;bottom:-12px;width:18px;height:18px;background:var(--milk);border-right:var(--line);border-bottom:var(--line);transform:rotate(45deg)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(1.5deg)}}
+
+/* home grid */
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-block:30px 40px}
+.home-grid > *{min-width:0}
+.sec{padding:26px}
+.sec h2{font-size:28px;margin:4px 0 6px}
+.sec .lead{color:var(--muted);margin:0 0 18px}
+.tarot-teaser{background:var(--ink);color:var(--milk);display:flex;flex-direction:column}
+.tarot-teaser .lead{color:#d9c9ae}
+.tarot-teaser h2{color:var(--butter)}
+.mini-fan{display:flex;justify-content:center;align-items:flex-end;height:210px;margin:6px 0 22px}
+.mini-fan .card-back{width:110px;height:170px;margin:0 -22px;transition:transform .25s}
+.mini-fan .card-back:nth-child(1){transform:rotate(-16deg) translateY(16px)}
+.mini-fan .card-back:nth-child(2){transform:rotate(-5deg)}
+.mini-fan .card-back:nth-child(3){transform:rotate(7deg)}
+.mini-fan .card-back:nth-child(4){transform:rotate(18deg) translateY(18px)}
+.tarot-teaser:hover .mini-fan .card-back:nth-child(2){transform:rotate(-5deg) translateY(-14px)}
+.tarot-teaser .btn{align-self:flex-start;margin-top:auto}
+
+/* card back */
+.card-back{background:var(--butter);border:var(--line);border-radius:14px;position:relative;box-shadow:3px 3px 0 var(--ink);overflow:hidden;color:var(--ink)}
+.card-back::before{content:"";position:absolute;inset:7px;border:2px solid var(--ink);border-radius:9px;background:
+  radial-gradient(circle at 50% 50%,var(--milk) 0 22%,transparent 23%),
+  repeating-linear-gradient(45deg,transparent 0 9px,rgba(59,42,28,.12) 9px 11px)}
+.card-back .moon{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%)}
+.card-back .lbl{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--f-disp);font-size:10px;letter-spacing:.12em}
+
+/* leaderboard */
+.board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:var(--cream);border:2px solid var(--ink);border-radius:999px;padding:2px 10px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--pond);border:1.5px solid var(--ink);animation:blink 1.4s infinite}
+.live.off i{background:#c9b9a3;animation:none}
+@keyframes blink{50%{opacity:.3}}
+.scroller{height:340px;overflow:hidden;border:var(--line);border-radius:16px;background:var(--cream);position:relative;-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.scroll-track{animation:roll var(--dur,30s) linear infinite}
+.scroller:hover .scroll-track,.scroller:focus-within .scroll-track{animation-play-state:paused}
+@keyframes roll{to{transform:translateY(-50%)}}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-bottom:2px dashed rgba(59,42,28,.25)}
+.rank{font-family:var(--f-disp);font-size:20px;text-align:center;width:40px;height:40px;line-height:36px;border:var(--line);border-radius:50%;background:var(--milk)}
+.row[data-r="1"] .rank{background:var(--butter)}
+.row[data-r="2"] .rank{background:var(--sky)}
+.row[data-r="3"] .rank{background:var(--berry)}
+.row .nm{min-width:0}
+.row .nm b{display:block;font-family:var(--f-zh);font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{color:var(--muted);font-size:12px}
+.score{text-align:right;font-variant-numeric:tabular-nums}
+.score strong{font-family:var(--f-disp);font-weight:400;font-size:20px}
+.score small{display:block;font-size:11px;color:var(--muted)}
+.score .new{font-size:12px;font-weight:700;background:var(--pond);border:2px solid var(--ink);border-radius:999px;padding:1px 8px}
+.board-foot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+
+/* tarot page */
+.tarot-page{margin-block:10px 40px}
+.tarot-stage{background:var(--ink);color:var(--milk);border:var(--line);border-radius:28px;box-shadow:var(--pop);padding:30px 24px 34px;position:relative;overflow:hidden}
+.tarot-stage::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(2px 2px at 12% 20%,var(--butter),transparent),radial-gradient(2px 2px at 80% 15%,var(--butter),transparent),
+  radial-gradient(1.5px 1.5px at 30% 75%,var(--milk),transparent),radial-gradient(2px 2px at 65% 60%,var(--butter),transparent),
+  radial-gradient(1.5px 1.5px at 90% 80%,var(--milk),transparent),radial-gradient(1.5px 1.5px at 48% 10%,var(--milk),transparent);pointer-events:none}
+.tarot-top{display:flex;gap:18px;align-items:center;position:relative;flex-wrap:wrap}
+.tarot-top .mascot{position:relative;width:110px;flex:none;margin-top:26px}
+.tarot-top .mascot img{width:100%;height:auto;display:block}
+.tarot-top .mascot svg.hat{position:absolute;width:52%;left:14%;top:-17%;transform:rotate(-10deg)}
+.tarot-top h1{font-size:clamp(26px,4vw,40px);color:var(--butter)}
+.tarot-top p{margin:6px 0 0;color:#d9c9ae;max-width:34em}
+.spread{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:28px;perspective:1100px}
+.tcard{width:118px;height:184px;position:relative;border:0;background:none;padding:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .4s;animation:deal .5s backwards}
+.tcard:hover:not(.flipped){transform:translateY(-10px) rotate(-2deg)}
+.tcard .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tcard .front{transform:rotateY(180deg);background:var(--milk);border:var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.tcard .front .num{font-family:var(--f-disp);font-size:14px}
+.tcard .front .arc{font-family:var(--f-zh);font-weight:900;font-size:17px}
+.tcard .front svg{width:44px}
+.tcard.flipped{transform:rotateY(180deg) scale(1.08)}
+.spread.done .tcard:not(.flipped){opacity:.25;pointer-events:none}
+@keyframes deal{from{opacity:0;transform:translateY(40px) rotate(8deg)}}
+.tarot-actions{display:flex;justify-content:center;gap:12px;margin-top:26px;position:relative;flex-wrap:wrap}
+
+.result{margin-top:24px;display:grid;grid-template-columns:auto 1fr;gap:24px;padding:26px;align-items:start}
+.result > *{min-width:0}
+.result .big-card{width:150px;height:232px;background:var(--butter);border:var(--line);border-radius:16px;box-shadow:var(--pop);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px}
+.result .big-card .num{font-family:var(--f-disp);font-size:18px}
+.result .big-card .arc{font-family:var(--f-zh);font-weight:900;font-size:22px}
+.result .big-card .en{font-family:var(--f-disp);font-size:11px;letter-spacing:.1em}
+.result .big-card svg{width:60px}
+.result h2{font-size:30px;margin:4px 0}
+.where{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.chip{font-size:13px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:2px 12px;background:var(--cream)}
+.chip.g{background:var(--sky)}
+.fortune{background:var(--cream);border:2px dashed var(--ink);border-radius:14px;padding:12px 16px;margin:0 0 16px;font-family:var(--f-zh);font-weight:700}
+.rate-box h3{font-size:17px;margin-bottom:8px}
+.stars{display:flex;gap:6px;flex-wrap:wrap}
+.star{width:46px;height:46px;border:var(--line);border-radius:12px;background:var(--milk);display:grid;place-items:center;font-size:22px;line-height:1;transition:transform .1s,background .1s}
+.star:hover{transform:translateY(-2px)}
+.star.on{background:var(--butter)}
+.star:disabled{opacity:.5;cursor:not-allowed}
+.rate-note{font-size:13px;color:var(--muted);margin-top:8px;min-height:1.5em}
+.cur{font-size:14px;margin-bottom:14px}
+.cur strong{font-family:var(--f-disp);font-weight:400;font-size:22px}
+
+/* rank page */
+.rank-page{margin-block:10px 40px}
+.rank-page .sec{padding:26px}
+.full .row{grid-template-columns:44px 1fr auto;border-bottom:2px dashed rgba(59,42,28,.25)}
+.full .row:last-child{border-bottom:0}
+.full .mini-stars{display:flex;gap:3px;margin-top:4px}
+.mini-stars button{width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;background:var(--milk);font-size:13px;line-height:1;padding:0}
+.mini-stars button.on{background:var(--butter)}
+.mini-stars button:disabled{opacity:.5;cursor:not-allowed}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{border:2px solid var(--ink);border-radius:999px;background:var(--milk);padding:3px 14px;font-weight:700;font-size:13px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--butter)}
+
+.dims{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.dchip{font-size:11px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:0 7px;background:var(--cream);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rate-box .dims{margin:0 0 14px}
+.rate-toggle{margin-top:6px;border:2px solid var(--ink);border-radius:999px;background:var(--butter);font-family:var(--f-zh);font-weight:900;font-size:12px;padding:2px 12px;white-space:nowrap}
+.row.open{background:var(--milk)}
+.score .rate-toggle{display:block;margin-left:auto}
+.rate-panel{grid-column:1/-1;display:grid;gap:10px;padding:10px 4px 4px}
+.dim-line{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.dim-line > *{min-width:0}
+.dim-lab b{font-family:var(--f-zh);font-weight:900;display:block}
+.dim-lab small{color:var(--muted);font-size:12px;display:block;line-height:1.35}
+.rate-panel .stars{gap:4px;flex-wrap:nowrap}
+.rate-panel .star{width:38px;height:38px;font-size:18px;border-radius:10px}
+.filters-lab{font-family:var(--f-zh);font-weight:900;font-size:13px;color:var(--muted);margin:0 0 6px}
+@media (max-width:480px){.dim-line{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--butter);font-family:var(--f-zh);font-weight:700;padding:10px 20px;border-radius:999px;transition:transform .3s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{padding-block:20px 34px;text-align:center;color:var(--muted);font-size:13px}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding:28px 22px;text-align:left}
+  .hero-art{order:-1}
+  .hero-art .frog{width:200px}
+  .home-grid{grid-template-columns:1fr}
+  .result{grid-template-columns:1fr}
+  .result .big-card{margin:0 auto}
+}
+@media (max-width:480px){
+  .tcard{width:92px;height:144px}
+  .tcard .front .arc{font-size:14px}
+  .tarot-top .mascot{width:80px}
+  .sec{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .scroller{overflow-y:auto}
+  .ticker-track{padding-left:16px}
+}
+</style>
+
+<!-- 奶蛙 symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="frog" viewBox="0 0 220 210">
+      <g stroke="#3B2A1C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="62" cy="196" rx="26" ry="10" fill="#F7DF6E"/>
+        <ellipse cx="158" cy="196" rx="26" ry="10" fill="#F7DF6E"/>
+        <path d="M30 150 C 24 92, 60 62, 110 62 C 160 62, 196 92, 190 150 C 186 186, 150 198, 110 198 C 70 198, 34 186, 30 150 Z" fill="#FFF1B8"/>
+        <ellipse cx="110" cy="160" rx="44" ry="30" fill="#FFFCEE"/>
+        <circle cx="64" cy="58" r="32" fill="#FFF1B8"/>
+        <circle cx="156" cy="58" r="32" fill="#FFF1B8"/>
+        <circle cx="66" cy="60" r="14" fill="#3B2A1C"/>
+        <circle cx="154" cy="60" r="14" fill="#3B2A1C"/>
+        <path d="M78 114 Q110 138 142 114" fill="none"/>
+        <path d="M44 152 Q30 166 46 176" fill="none"/>
+        <path d="M176 152 Q190 166 174 176" fill="none"/>
+      </g>
+      <circle cx="61" cy="54" r="5" fill="#FFFCEE"/>
+      <circle cx="149" cy="54" r="5" fill="#FFFCEE"/>
+      <ellipse cx="54" cy="112" rx="13" ry="8" fill="#F2785C" opacity=".55"/>
+      <ellipse cx="166" cy="112" rx="13" ry="8" fill="#F2785C" opacity=".55"/>
+      <path d="M100 124 Q110 132 120 124 Q110 140 100 124 Z" fill="#F2785C" stroke="#3B2A1C" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="hat" viewBox="0 0 120 90">
+      <g stroke="#3B2A1C" stroke-width="5" stroke-linejoin="round">
+        <path d="M14 78 Q60 92 106 78 L 72 8 Q 66 0 58 6 Z" fill="#9CC9EE"/>
+        <path d="M6 80 Q60 98 114 80" fill="none"/>
+      </g>
+      <path d="M62 34 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z" fill="#F7DF6E" stroke="#3B2A1C" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="loo" viewBox="0 0 60 70">
+      <g stroke="#3B2A1C" stroke-width="4" stroke-linejoin="round" fill="#FFFCEE">
+        <rect x="14" y="4" width="32" height="20" rx="5"/>
+        <path d="M6 30 h48 v4 c0 12-10 20-24 20 S6 46 6 34 z"/>
+        <path d="M18 52 l-3 14 h30 l-3 -14"/>
+      </g>
+      <ellipse cx="30" cy="31" rx="18" ry="3" fill="#7FCBA4" stroke="#3B2A1C" stroke-width="3"/>
+    </symbol>
+    <symbol id="moonloo" viewBox="0 0 60 60">
+      <path d="M38 6 A24 24 0 1 0 54 40 A20 20 0 1 1 38 6 Z" fill="#F7DF6E" stroke="#3B2A1C" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M44 16 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1z" fill="#FFFCEE" stroke="#3B2A1C" stroke-width="2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="ticker" aria-label="即時排行跑馬燈"><div class="ticker-track" id="ticker"><span>奶蛙正在整理排行榜…</span></div></div>
+
+<div class="wrap">
+  <claude-header class="top">
+    <a class="logo" href="#home" aria-label="奶蛙找廁所 首頁">
+      <img src="naiwa.png" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20210%22%3E%0A%20%20%20%20%20%20%3Cg%20stroke%3D%22%233B2A1C%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2262%22%20cy%3D%22196%22%20rx%3D%2226%22%20ry%3D%2210%22%20fill%3D%22%23F7DF6E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22158%22%20cy%3D%22196%22%20rx%3D%2226%22%20ry%3D%2210%22%20fill%3D%22%23F7DF6E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M30%20150%20C%2024%2092%2C%2060%2062%2C%20110%2062%20C%20160%2062%2C%20196%2092%2C%20190%20150%20C%20186%20186%2C%20150%20198%2C%20110%20198%20C%2070%20198%2C%2034%20186%2C%2030%20150%20Z%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%22160%22%20rx%3D%2244%22%20ry%3D%2230%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%2258%22%20r%3D%2232%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22156%22%20cy%3D%2258%22%20r%3D%2232%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2266%22%20cy%3D%2260%22%20r%3D%2214%22%20fill%3D%22%233B2A1C%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22154%22%20cy%3D%2260%22%20r%3D%2214%22%20fill%3D%22%233B2A1C%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M78%20114%20Q110%20138%20142%20114%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M44%20152%20Q30%20166%2046%20176%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M176%20152%20Q190%20166%20174%20176%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2261%22%20cy%3D%2254%22%20r%3D%225%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22149%22%20cy%3D%2254%22%20r%3D%225%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2254%22%20cy%3D%22112%22%20rx%3D%2213%22%20ry%3D%228%22%20fill%3D%22%23F2785C%22%20opacity%3D%22.55%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22166%22%20cy%3D%22112%22%20rx%3D%2213%22%20ry%3D%228%22%20fill%3D%22%23F2785C%22%20opacity%3D%22.55%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M100%20124%20Q110%20132%20120%20124%20Q110%20140%20100%20124%20Z%22%20fill%3D%22%23F2785C%22%20stroke%3D%22%233B2A1C%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3C%2Fsvg%3E'" alt="" width="46" height="47">
+      <span class="logo-t"><strong>奶蛙找廁所</strong><small>NAIWA TOILET CLUB</small></span>
+    </a>
+    <nav class="nav" aria-label="主選單">
+      <a href="#home" data-v="home">首頁</a>
+      <a href="#tarot" data-v="tarot">廁所塔羅</a>
+      <a href="#rank" data-v="rank">乾淨排行</a>
+    </nav>
+  </claude-header>
+
+  <!-- HOME -->
+  <main id="v-home">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Campus toilet guide</div>
+        <h1>讓奶蛙幫你找到<br><em>理想的廁所</em></h1>
+        <p>不知道去哪間？抽一張廁所塔羅，讓命運替你決定。上完記得幫它打分數，全校的乾淨排行榜會即時更新。</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn" href="#tarot">抽一張廁所牌 →</a>
+          <a class="btn ghost" href="#rank">看完整排行</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="bubble">呱！今天想上哪間？</div>
+        <img class="frog" src="naiwa.png" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20210%22%3E%0A%20%20%20%20%20%20%3Cg%20stroke%3D%22%233B2A1C%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2262%22%20cy%3D%22196%22%20rx%3D%2226%22%20ry%3D%2210%22%20fill%3D%22%23F7DF6E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22158%22%20cy%3D%22196%22%20rx%3D%2226%22%20ry%3D%2210%22%20fill%3D%22%23F7DF6E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M30%20150%20C%2024%2092%2C%2060%2062%2C%20110%2062%20C%20160%2062%2C%20196%2092%2C%20190%20150%20C%20186%20186%2C%20150%20198%2C%20110%20198%20C%2070%20198%2C%2034%20186%2C%2030%20150%20Z%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%22160%22%20rx%3D%2244%22%20ry%3D%2230%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%2258%22%20r%3D%2232%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22156%22%20cy%3D%2258%22%20r%3D%2232%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2266%22%20cy%3D%2260%22%20r%3D%2214%22%20fill%3D%22%233B2A1C%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22154%22%20cy%3D%2260%22%20r%3D%2214%22%20fill%3D%22%233B2A1C%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M78%20114%20Q110%20138%20142%20114%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M44%20152%20Q30%20166%2046%20176%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M176%20152%20Q190%20166%20174%20176%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2261%22%20cy%3D%2254%22%20r%3D%225%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22149%22%20cy%3D%2254%22%20r%3D%225%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2254%22%20cy%3D%22112%22%20rx%3D%2213%22%20ry%3D%228%22%20fill%3D%22%23F2785C%22%20opacity%3D%22.55%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22166%22%20cy%3D%22112%22%20rx%3D%2213%22%20ry%3D%228%22%20fill%3D%22%23F2785C%22%20opacity%3D%22.55%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M100%20124%20Q110%20132%20120%20124%20Q110%20140%20100%20124%20Z%22%20fill%3D%22%23F2785C%22%20stroke%3D%22%233B2A1C%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3C%2Fsvg%3E'" alt="奶蛙" width="290" height="296">
+      </div>
+    </section>
+
+    <div class="home-grid">
+      <section class="panel sec tarot-teaser">
+        <div class="eyebrow">Toilet tarot</div>
+        <h2>廁所塔羅占卜</h2>
+        <p class="lead">從商學院 1–12 樓的廁所隨機發牌，翻開哪張就去哪間。每張牌都附上一句奶蛙的如廁箴言。</p>
+        <div class="mini-fan" aria-hidden="true">
+          <div class="card-back"><svg class="moon" viewBox="0 0 60 60"><use href="#moonloo"/></svg><span class="lbl">NAIWA</span></div>
+          <div class="card-back"><svg class="moon" viewBox="0 0 60 60"><use href="#moonloo"/></svg><span class="lbl">NAIWA</span></div>
+          <div class="card-back"><svg class="moon" viewBox="0 0 60 60"><use href="#moonloo"/></svg><span class="lbl">NAIWA</span></div>
+          <div class="card-back"><svg class="moon" viewBox="0 0 60 60"><use href="#moonloo"/></svg><span class="lbl">NAIWA</span></div>
+        </div>
+        <a class="btn alt" href="#tarot">開始抽牌 →</a>
+      </section>
+
+      <section class="panel sec">
+        <div class="board-head">
+          <div>
+            <div class="eyebrow">Clean ranking</div>
+            <h2>廁所乾淨排行榜</h2>
+          </div>
+          <span class="live off" id="live1"><i></i><span>連線中</span></span>
+        </div>
+        <p class="lead">依清潔程度、氣味、空間、設施四項平均排序，滑鼠移上去可以暫停。</p>
+        <div class="scroller" tabindex="0" aria-label="滾動排行榜"><div class="scroll-track" id="scrollTrack"></div></div>
+        <div class="board-foot"><span id="voteSum">還沒有人評分</span><a class="btn ghost" style="font-size:14px;padding:6px 16px" href="#rank">我也要評分</a></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAROT -->
+  <main id="v-tarot" class="tarot-page" hidden>
+    <section class="tarot-stage">
+      <div class="tarot-top">
+        <div class="mascot" aria-hidden="true"><img src="naiwa.png" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20210%22%3E%0A%20%20%20%20%20%20%3Cg%20stroke%3D%22%233B2A1C%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2262%22%20cy%3D%22196%22%20rx%3D%2226%22%20ry%3D%2210%22%20fill%3D%22%23F7DF6E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22158%22%20cy%3D%22196%22%20rx%3D%2226%22%20ry%3D%2210%22%20fill%3D%22%23F7DF6E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M30%20150%20C%2024%2092%2C%2060%2062%2C%20110%2062%20C%20160%2062%2C%20196%2092%2C%20190%20150%20C%20186%20186%2C%20150%20198%2C%20110%20198%20C%2070%20198%2C%2034%20186%2C%2030%20150%20Z%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%22160%22%20rx%3D%2244%22%20ry%3D%2230%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%2258%22%20r%3D%2232%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22156%22%20cy%3D%2258%22%20r%3D%2232%22%20fill%3D%22%23FFF1B8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2266%22%20cy%3D%2260%22%20r%3D%2214%22%20fill%3D%22%233B2A1C%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22154%22%20cy%3D%2260%22%20r%3D%2214%22%20fill%3D%22%233B2A1C%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M78%20114%20Q110%20138%20142%20114%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M44%20152%20Q30%20166%2046%20176%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M176%20152%20Q190%20166%20174%20176%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2261%22%20cy%3D%2254%22%20r%3D%225%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22149%22%20cy%3D%2254%22%20r%3D%225%22%20fill%3D%22%23FFFCEE%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2254%22%20cy%3D%22112%22%20rx%3D%2213%22%20ry%3D%228%22%20fill%3D%22%23F2785C%22%20opacity%3D%22.55%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%22166%22%20cy%3D%22112%22%20rx%3D%2213%22%20ry%3D%228%22%20fill%3D%22%23F2785C%22%20opacity%3D%22.55%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M100%20124%20Q110%20132%20120%20124%20Q110%20140%20100%20124%20Z%22%20fill%3D%22%23F2785C%22%20stroke%3D%22%233B2A1C%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3C%2Fsvg%3E'" alt=""><svg class="hat" viewBox="0 0 120 90"><use href="#hat"/></svg></div>
+        <div>
+          <div class="eyebrow" style="color:var(--butter)">Pick one card</div>
+          <h1>閉上眼睛，選一張牌</h1>
+          <p>奶蛙已經洗好牌了。憑直覺點一張，命運會告訴你該去哪間廁所。</p>
+        </div>
+      </div>
+      <div class="spread" id="spread"></div>
+      <div class="tarot-actions"><button class="btn alt" id="reshuffle" type="button">重新洗牌</button></div>
+    </section>
+    <section class="panel result" id="result" hidden></section>
+  </main>
+
+  <!-- RANK -->
+  <main id="v-rank" class="rank-page" hidden>
+    <section class="panel sec">
+      <div class="board-head">
+        <div>
+          <div class="eyebrow">Rate &amp; rank</div>
+          <h2>商學院 1–12 樓・幫廁所打分數</h2>
+        </div>
+        <span class="live off" id="live2"><i></i><span>連線中</span></span>
+      </div>
+      <p class="lead">按「我要評分」展開，清潔程度、氣味、空間、設施各打 1–5 星。每層廁所合併評分，同一匿名帳號每層每項只算一票，改分數會蓋掉上次的。綜合分數是四項平均。</p>
+      <div class="filters-lab">排序依據</div>
+      <div class="filters" id="sorts"></div>
+      <div class="full" id="fullList"></div>
+    </section>
+  </main>
+
+  <footer>奶蛙找廁所・校園廁所評鑑・目前開放商學院大樓 1–12 樓評分</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const firebaseConfig = {
+ apiKey: "AIzaSyDaQj4C0ZM4yKp6cVB-FzDpis8phySZX-Y",
+ authDomain: "naiwa-toilet.firebaseapp.com",
+ projectId: "naiwa-toilet",
+ storageBucket: "naiwa-toilet.firebasestorage.app",
+ messagingSenderId: "852268291686",
+ appId: "1:852268291686:web:72a8363a83c70976ec3fa7"
+};
+/* ===== 廁所清單：商學院大樓 1–12 樓，每層合併評分===== */
+const TOILETS = [];
+for(let f=1; f<=12; f++){
+  TOILETS.push({id:"b"+String(f).padStart(2,"0"), b:"商學院大樓", f:f+"F", g:"廁所"});
+}
+/* ===== 四個評分面向 ===== */
+const DIMS = [
+  {k:"clean",    n:"清潔程度", h:"地板、馬桶、洗手台乾不乾淨"},
+  {k:"smell",    n:"氣味",     h:"有沒有異味，或有香氛"},
+  {k:"space",    n:"空間",     h:"隔間大小、動線、人多會不會擠"},
+  {k:"facility", n:"設施",     h:"衛生紙、洗手乳、烘手機、掛勾、燈光"},
+];
+const ARCANA = [
+  ["0","愚者","THE FOOL","隨性出發吧，最好的廁所常在意料之外。"],
+  ["I","魔術師","THE MAGICIAN","衛生紙會在你需要時神奇出現。"],
+  ["II","女祭司","HIGH PRIESTESS","安靜的隔間裡，藏著今天的答案。"],
+  ["III","皇后","THE EMPRESS","今天值得一間有香氛的廁所。"],
+  ["IV","皇帝","THE EMPEROR","選最裡面那間，掌控全局。"],
+  ["V","教皇","HIEROPHANT","遵循前人的腳步，排行榜不會騙你。"],
+  ["VI","戀人","THE LOVERS","你和這間廁所，命中注定。"],
+  ["VII","戰車","THE CHARIOT","快！現在出發還來得及。"],
+  ["VIII","力量","STRENGTH","再忍五分鐘，你可以的。"],
+  ["IX","隱者","THE HERMIT","人少的樓層，就是你的避風港。"],
+  ["X","命運之輪","WHEEL OF FORTUNE","轉角那間，今天運氣特別好。"],
+  ["XI","正義","JUSTICE","上完記得幫它打一個公正的分數。"],
+  ["XII","吊人","HANGED MAN","換個角度，二樓也許比一樓好。"],
+  ["XIII","死神","DEATH","告別那間你一直不敢進去的廁所。"],
+  ["XIV","節制","TEMPERANCE","洗手要搓滿二十秒。"],
+  ["XV","惡魔","THE DEVIL","別在廁所滑手機太久喔。"],
+  ["XVI","高塔","THE TOWER","有點刺激，請先確認有沒有衛生紙。"],
+  ["XVII","星星","THE STAR","今天的廁所會閃閃發亮。"],
+  ["XVIII","月亮","THE MOON","晚上的這間比你想的還安靜。"],
+  ["XIX","太陽","THE SUN","明亮、乾淨、通風好，完美的一天。"],
+  ["XX","審判","JUDGEMENT","你的一票，決定它的名次。"],
+  ["XXI","世界","THE WORLD","繞校園一圈，這裡是終點。"],
+];
+const byId = Object.fromEntries(TOILETS.map(t=>[t.id,t]));
+
+/* ===== state ===== */
+let agg = {};          // id -> {n, clean:{sum,count}, smell:{…}, space:{…}, facility:{…}}
+let mine = {};         // id -> {clean:1..5, smell:1..5, space:1..5, facility:1..5}
+let openId = null;     // 排行頁目前展開評分的廁所
+let sortKey = "all";   // 排行頁排序面向
+let voters = 0;
+let ready = false;     // first non-cache snapshot arrived
+let db = null, myId = null, writing = Promise.resolve();
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+const label = t => `${t.b} ${t.f} ${t.g}`;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); }
+
+function dimAvg(a,k){ const d=a&&a[k]; return d&&d.count ? d.sum/d.count : null; }
+function overall(a){ const v=DIMS.map(d=>dimAvg(a,d.k)).filter(x=>x!=null); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; }
+function ranked(key="all"){
+  return TOILETS.map(t=>{
+    const a=agg[t.id]; const avg = key==="all" ? overall(a) : dimAvg(a,key);
+    return {...t, avg, count:a?a.n:0};
+  }).sort((x,y)=>{
+    if(x.avg==null && y.avg==null) return x.id.localeCompare(y.id);
+    if(x.avg==null) return 1; if(y.avg==null) return -1;
+    return (y.avg-x.avg) || (y.count-x.count);
+  });
+}
+
+function dimChips(t){
+  const a=agg[t.id]; if(!a||!a.n) return null;
+  const w=el("div","dims");
+  DIMS.forEach(d=>{ const v=dimAvg(a,d.k); w.append(el("span","dchip",`${d.n} ${v==null?"–":v.toFixed(1)}`)); });
+  return w;
+}
+function ratePanel(t){
+  const box=el("div","rate-panel"), my=mine[t.id]||{};
+  DIMS.forEach(d=>{
+    const line=el("div","dim-line");
+    const lab=el("div","dim-lab"); lab.append(el("b",null,d.n), el("small",null,d.h));
+    const st=el("div","stars"); st.setAttribute("role","group"); st.setAttribute("aria-label",`${label(t)} ${d.n}`);
+    for(let n=1;n<=5;n++){ const b=el("button","star"+(my[d.k]>=n?" on":""),"★"); b.type="button"; b.disabled=!ready||!db; b.setAttribute("aria-label",`${d.n} ${n} 星`); b.onclick=()=>vote(t.id,d.k,n); st.append(b); }
+    line.append(lab,st); box.append(line);
+  });
+  const done=DIMS.filter(d=>my[d.k]).length;
+  box.append(el("div","rate-note", !db?"尚未連上評分服務，請重新整理。":!ready?"讀取評分中…":done?`你已評 ${done}/4 項，隨時可以改。`:"四項可以分開打星，不想評的先跳過也沒關係。"));
+  return box;
+}
+function rowEl(t, r, full){
+  const open = full && openId===t.id;
+  const row=el("div","row"+(open?" open":"")); row.dataset.r = t.avg==null ? "" : r;
+  row.append(el("div","rank", t.avg==null ? "–" : r));
+  const nm=el("div","nm"); nm.append(el("b",null,`${t.b} ${t.f}`), el("small",null,t.g));
+  const chips=dimChips(t); if(chips) nm.append(chips);
+  row.append(nm);
+  const sc=el("div","score");
+  if(t.avg==null){ sc.append(el("span","new","等你評分")); }
+  else { sc.append(el("strong",null,t.avg.toFixed(1)), el("small",null,`★ · ${t.count} 人`)); }
+  if(full){ const b=el("button","rate-toggle",open?"收起":"我要評分"); b.type="button"; b.setAttribute("aria-expanded",String(open)); b.onclick=()=>{ openId=open?null:t.id; render(); }; sc.append(b); }
+  row.append(sc);
+  if(open) row.append(ratePanel(t));
+  return row;
+}
+
+
+function render(){
+  const list=ranked();
+  // scroll board (duplicated for seamless loop)
+  const track=$("#scrollTrack"); track.replaceChildren();
+  for(let k=0;k<2;k++) list.forEach((t,i)=>{ const r=rowEl(t,i+1,false); if(k) r.setAttribute("aria-hidden","true"); track.append(r); });
+  track.style.setProperty("--dur", (list.length*2.6)+"s");
+  // ticker
+  const tk=$("#ticker"); tk.replaceChildren();
+  const rated=list.filter(t=>t.avg!=null).slice(0,8);
+  (rated.length?rated:list.slice(0,6)).forEach((t,i)=>{ const s=el("span"); const b=el("b",null, rated.length?`No.${i+1}`:"NEW"); s.append(b, document.createTextNode(`${label(t)}  ${rated.length?"★"+t.avg.toFixed(1):"等你評分"}`)); tk.append(s); });
+  // summary
+  const total=Object.values(agg).reduce((s,a)=>s+DIMS.reduce((x,d)=>x+(a[d.k]?a[d.k].count:0),0),0);
+  $("#voteSum").textContent = total ? `${voters} 人評了 ${total} 個項目` : (ready?"還沒有人評分，來當第一個！":"讀取評分中…");
+  // full list
+  const fl=$("#fullList"); fl.replaceChildren();
+  ranked(sortKey).forEach((t,i)=>{ fl.append(rowEl(t,i+1,true)); });
+  // result card rating refresh
+  if(current) renderRate();
+}
+
+function setLive(state){
+  ["#live1","#live2"].forEach(s=>{ const e=$(s); e.classList.toggle("off",state!=="on"); e.lastElementChild.textContent = state==="on"?"即時更新":state==="slow"?"連線較慢":state==="none"?"尚未連線":"連線中"; });
+}
+
+async function vote(id,k,n){
+  if(!db||!myId||!ready){ toast("尚未連上評分服務"); return; }
+  if(!byId[id]||!DIMS.some(d=>d.k===k)||!Number.isInteger(n)||n<1||n>5) return;
+  const dn=DIMS.find(d=>d.k===k).n;
+  writing=writing.then(async()=>{
+    await setDoc(doc(db,"ratings",myId+"_"+id+"_"+k), {uid:myId, toilet:id, dimension:k, score:n, updatedAt:serverTimestamp()});
+    toast(`已送出：${dn} ${n} 星`);
+  }).catch(e=>{ console.error(e); toast("送出失敗，請再試一次"); });
+}
+
+/* ===== tarot ===== */
+let current=null;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function deal(){
+  const sp=$("#spread"); sp.replaceChildren(); sp.classList.remove("done"); $("#result").hidden=true; current=null;
+  const picks=shuffle(TOILETS).slice(0,7), arcs=shuffle(ARCANA);
+  picks.forEach((t,i)=>{
+    const c=el("button","tcard"); c.type="button"; c.style.animationDelay=(i*70)+"ms"; c.setAttribute("aria-label",`第 ${i+1} 張牌`);
+    const back=el("div","face card-back"); back.style.position="absolute"; back.style.inset="0";
+    back.innerHTML='<svg class="moon" viewBox="0 0 60 60"><use href="#moonloo"/></svg><span class="lbl">NAIWA TAROT</span>';
+    const front=el("div","face front"); const a=arcs[i];
+    front.append(el("span","num",a[0])); front.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 60 70" aria-hidden="true"><use href="#loo"/></svg>'); front.append(el("span","arc",a[1]));
+    c.append(back,front);
+    c.onclick=()=>{ if(sp.classList.contains("done")) return; c.classList.add("flipped"); sp.classList.add("done"); current={t,a}; setTimeout(showResult,650); };
+    sp.append(c);
+  });
+}
+function showResult(){
+  const {t,a}=current, r=$("#result"); r.replaceChildren();
+  const bc=el("div","big-card"); bc.append(el("span","num",a[0])); bc.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 60 70" aria-hidden="true"><use href="#loo"/></svg>'); bc.append(el("span","arc",a[1]), el("span","en",a[2]));
+  const info=el("div"); info.append(el("div","eyebrow","奶蛙的指引"), el("h2",null,t.b));
+  const w=el("div","where"); w.append(el("span","chip",t.f), el("span","chip g",t.g)); info.append(w);
+  info.append(el("p","fortune","「"+a[3]+"」"));
+  const rb=el("div","rate-box"); rb.id="rateBox"; info.append(rb);
+  r.append(bc,info); r.hidden=false; renderRate();
+  r.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function renderRate(){
+  const rb=$("#rateBox"); if(!rb||!current) return; const t=current.t; rb.replaceChildren();
+  const a=agg[t.id], o=overall(a), cur=el("div","cur");
+  if(o!=null){ cur.append(document.createTextNode("目前綜合 "), el("strong",null,o.toFixed(1)), document.createTextNode(` ★（${a.n} 人評分）`)); }
+  else cur.textContent="這間還沒有人評分過。";
+  rb.append(cur);
+  const chips=dimChips(t); if(chips) rb.append(chips);
+  rb.append(el("h3",null,"上完了嗎？四個面向各打幾顆星"), ratePanel(t));
+}
+
+/* ===== filters ===== */
+[["all","綜合"],...DIMS.map(d=>[d.k,d.n])].forEach(([k,n])=>{ const b=el("button",null,n); b.type="button"; b.dataset.k=k; b.setAttribute("aria-pressed",String(k===sortKey)); b.onclick=()=>{ sortKey=k; document.querySelectorAll("#sorts button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===k))); render(); }; $("#sorts").append(b); });
+
+/* ===== routing ===== */
+function route(){
+  const v = (location.hash||"#home").slice(1);
+  const view = ["home","tarot","rank"].includes(v)?v:"home";
+  ["home","tarot","rank"].forEach(x=>$("#v-"+x).hidden = x!==view);
+  document.querySelectorAll(".nav a").forEach(a=>{ if(a.dataset.v===view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if(view==="tarot" && !$("#spread").children.length) deal();
+  window.scrollTo({top:0});
+}
+window.addEventListener("hashchange",route);
+$("#reshuffle").onclick=deal;
+route(); render();
+
+/* ===== live data ===== */
+(async()=>{
+  let timer;
+  try {
+    const app=initializeApp(firebaseConfig), auth=getAuth(app);
+    await auth.authStateReady();
+    const user=auth.currentUser || (await signInAnonymously(auth)).user;
+    myId=user.uid; db=getFirestore(app);
+    timer=setTimeout(()=>setLive("slow"),10000);
+    onSnapshot(collection(db,"ratings"), {includeMetadataChanges:true}, snap=>{
+      const next={}, own={}, people=new Set(), perFloor={};
+      snap.docs.forEach(record=>{
+        const {uid,toilet:id,dimension:k,score:n}=record.data();
+        if(!byId[id]||!DIMS.some(d=>d.k===k)||!Number.isInteger(n)||n<1||n>5||typeof uid!=="string") return;
+        const a=(next[id]??={n:0}), x=(a[k]??={sum:0,count:0});
+        x.sum+=n; x.count++;
+        (perFloor[id]??=new Set()).add(uid); people.add(uid);
+        if(uid===myId) (own[id]??={})[k]=n;
+      });
+      for(const id of Object.keys(next)) next[id].n=perFloor[id].size;
+      agg=next; mine=own; voters=people.size;
+      if(!snap.metadata.fromCache){ ready=true; clearTimeout(timer); setLive("on"); }
+      render();
+    },err=>{ console.error(err); clearTimeout(timer); ready=false; setLive("slow"); render(); $("#voteSum").textContent="排行榜暫時連不上，請檢查資料庫權限"; });
+  } catch(err){ console.error(err); clearTimeout(timer); ready=false; setLive("none"); render(); $("#voteSum").textContent="連線失敗，請重新整理或聯絡管理者"; }
+})();
+</script>
+
+</body></html>
