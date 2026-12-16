@@ -452,6 +452,30 @@ function dimChips(t){
   DIMS.forEach(d=>{ const v=dimAvg(a,d.k); w.append(el("span","dchip",`${d.n} ${v==null?"–":v.toFixed(1)}`)); });
   return w;
 }
+const feedback = {};
+const feedbackBusy = new Set();
+function feedbackPanel(source){
+  const box=el("div","rate-panel");
+  box.style.cssText="border:2px dashed var(--ink);border-radius:14px;padding:14px;margin-top:12px;background:var(--cream)";
+  box.append(el("h3",null,"你覺得這個網站有讓你更容易找到好的廁所嗎？"));
+  const stars=el("div","stars"); stars.setAttribute("role","group"); stars.setAttribute("aria-label","使用體驗評分");
+  for(let n=1;n<=5;n++){
+    const b=el("button","star"+(feedback[source]>=n?" on":""),"★"); b.type="button";
+    b.disabled=!ready||!myId||feedbackBusy.has(source); b.setAttribute("aria-label",n+" 星");
+    b.setAttribute("aria-pressed",String(feedback[source]===n)); b.onclick=()=>saveFeedback(source,n); stars.append(b);
+  }
+  box.append(stars,el("small",null,"1 星：完全沒有幫助　／　5 星：非常有幫助"),el("div","rate-note",feedbackBusy.has(source)?"儲存中…":feedback[source]?"謝謝你的回饋，呱！可以修改星數。":"選填，點選星星即可送出。"));
+  return box;
+}
+async function saveFeedback(source,n){
+  if(!db||!myId||!ready||feedbackBusy.has(source)) return;
+  feedbackBusy.add(source); render();
+  try{
+    await setDoc(doc(db,"feedback",myId+"_"+source),{uid:myId,source,score:n,updatedAt:serverTimestamp()});
+    feedback[source]=n; toast("謝謝你的回饋，呱！");
+  }catch(e){console.error(e);toast("回饋送出失敗，請再試一次");}
+  finally{feedbackBusy.delete(source);render();}
+}
 function ratePanel(t){
   const box=el("div","rate-panel"), my=mine[t.id]||{};
   DIMS.forEach(d=>{
@@ -463,6 +487,7 @@ function ratePanel(t){
   });
   const done=DIMS.filter(d=>my[d.k]).length;
   box.append(el("div","rate-note", !db?"尚未連上評分服務，請重新整理。":!ready?"讀取評分中…":done?`你已評 ${done}/4 項，隨時可以改。`:"四項可以分開打星，不想評的先跳過也沒關係。"));
+  if(done===DIMS.length) box.append(feedbackPanel("after_rating"));
   return box;
 }
 function rowEl(t, r, full){
@@ -550,7 +575,7 @@ function renderRate(){
   else cur.textContent="這間還沒有人評分過。";
   rb.append(cur);
   const chips=dimChips(t); if(chips) rb.append(chips);
-  rb.append(el("h3",null,"上完了嗎？四個面向各打幾顆星"), ratePanel(t));
+  rb.append(el("h3",null,"上完了嗎？四個面向各打幾顆星"), ratePanel(t), feedbackPanel("after_tarot"));
 }
 
 /* ===== filters ===== */
@@ -577,6 +602,11 @@ route(); render();
     await auth.authStateReady();
     const user=auth.currentUser || (await signInAnonymously(auth)).user;
     myId=user.uid; db=getFirestore(app);
+    for(const source of ["after_rating","after_tarot"]){
+      onSnapshot(doc(db,"feedback",myId+"_"+source), snap=>{
+        if(!snap.metadata.hasPendingWrites){if(snap.exists()) feedback[source]=snap.data().score; else delete feedback[source]; render();}
+      },err=>console.error("Feedback read failed",err));
+    }
     timer=setTimeout(()=>setLive("slow"),10000);
     onSnapshot(collection(db,"ratings"), {includeMetadataChanges:true}, snap=>{
       const next={}, own={}, people=new Set(), perFloor={};
@@ -586,7 +616,7 @@ route(); render();
         const a=(next[id]??={n:0}), x=(a[k]??={sum:0,count:0});
         x.sum+=n; x.count++;
         (perFloor[id]??=new Set()).add(uid); people.add(uid);
-        if(uid===myId) (own[id]??={})[k]=n;
+        if(uid===myId && !record.metadata.hasPendingWrites) (own[id]??={})[k]=n;
       });
       for(const id of Object.keys(next)) next[id].n=perFloor[id].size;
       agg=next; mine=own; voters=people.size;
