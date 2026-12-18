@@ -326,7 +326,7 @@ footer{padding-block:20px 34px;text-align:center;color:var(--muted);font-size:13
         </div>
         <p class="lead">依清潔程度、氣味、空間、設施四項平均排序，滑鼠移上去可以暫停。</p>
         <div class="scroller" tabindex="0" aria-label="滾動排行榜"><div class="scroll-track" id="scrollTrack"></div></div>
-        <div class="board-foot"><span id="voteSum">還沒有人評分</span><a class="btn ghost" style="font-size:14px;padding:6px 16px" href="#rank">我也要評分</a></div>
+        <div class="board-foot"><span id="voteSum">奶蛙正在整理大家的評分！</span><a class="btn ghost" style="font-size:14px;padding:6px 16px" href="#rank">我也要評分</a></div>
       </section>
     </div>
   <section class="panel public-stats" style="margin:20px auto;padding:20px;max-width:900px"></section></main>
@@ -499,7 +499,7 @@ function rowEl(t, r, full){
   const chips=dimChips(t); if(chips) nm.append(chips);
   row.append(nm);
   const sc=el("div","score");
-  if(t.avg==null){ sc.append(el("span","new",snapshotReady?"等你評分":"統計待更新")); }
+  if(t.avg==null){ sc.append(el("span","new",snapshotReady?"等你評分":"整理中")); }
   else { sc.append(el("strong",null,t.avg.toFixed(1)), el("small",null,`★ · ${t.count} 人`)); }
   if(full){ const b=el("button","rate-toggle",open?"收起":"我要評分"); b.type="button"; b.setAttribute("aria-expanded",String(open)); b.onclick=()=>{ openId=open?null:t.id; render(); }; sc.append(b); }
   row.append(sc);
@@ -517,11 +517,11 @@ function render(){
   // ticker
   const tk=$("#ticker"); tk.replaceChildren();
   const rated=list.filter(t=>t.avg!=null).slice(0,8);
-  (rated.length?rated:list.slice(0,6)).forEach((t,i)=>{ const s=el("span"); const b=el("b",null, rated.length?`No.${i+1}`:"NEW"); s.append(b, document.createTextNode(`${label(t)}  ${rated.length?"★"+t.avg.toFixed(1):"等你評分"}`)); tk.append(s); });
+  (rated.length?rated:list.slice(0,6)).forEach((t,i)=>{ const s=el("span"); const b=el("b",null, rated.length?`No.${i+1}`:snapshotReady?"NEW":"整理中"); s.append(b, document.createTextNode(`${label(t)}  ${rated.length?"★"+t.avg.toFixed(1):snapshotReady?"等你評分":"統計整理中"}`)); tk.append(s); });
   // summary
   const total=Object.values(agg).reduce((s,a)=>s+DIMS.reduce((x,d)=>x+(a[d.k]?a[d.k].count:0),0),0);
   $("#voteSum").textContent = total ? `${voters} 人評了 ${total} 個項目` : (ready?"還沒有人評分，來當第一個！":"讀取評分中…");
-  if(!snapshotReady) $("#voteSum").textContent="統計尚未發布，仍可匿名評分。";
+  if(!snapshotReady) $("#voteSum").textContent="奶蛙正在整理大家的評分！歡迎繼續匿名評分。";
   else $("#voteSum").textContent += "（統計快照）";
   renderStats();
   // full list
@@ -578,7 +578,7 @@ function renderRate(){
   const rb=$("#rateBox"); if(!rb||!current) return; const t=current.t; rb.replaceChildren();
   const a=agg[t.id], o=overall(a), cur=el("div","cur");
   if(o!=null){ cur.append(document.createTextNode("目前綜合 "), el("strong",null,o.toFixed(1)), document.createTextNode(` ★（${a.n} 人評分）`)); }
-  else cur.textContent=snapshotReady?"這間還沒有人評分過。":"統計尚未發布，仍可評分。";
+  else cur.textContent=snapshotReady?"這間還沒有人評分過。":"奶蛙正在整理評分，歡迎先留下你的評價。";
   rb.append(cur);
   const chips=dimChips(t); if(chips) rb.append(chips);
   rb.append(el("h3",null,"上完了嗎？四個面向各打幾顆星"), ratePanel(t), feedbackPanel("after_tarot"));
@@ -605,7 +605,12 @@ function saveLocal(){try{localStorage.setItem("naiwa-own-"+myId,JSON.stringify({
 function renderStats(){
  for(const box of document.querySelectorAll(".public-stats")){
   box.replaceChildren(el("h2",null,"網站有幫助嗎？"));
-  if(!snapshotReady){box.append(el("p",null,"統計尚未發布，歡迎先留下回饋。"));continue;}
+  if(!snapshotReady){
+    const notice=el("div"); notice.style.cssText="background:#fff8df;border:2px solid #d8c28c;border-radius:18px;padding:22px 16px;text-align:center;color:#59452d;line-height:1.7";
+    const mascot=el("img"); mascot.src="naiwa.png"; mascot.alt="奶蛙"; mascot.style.cssText="width:64px;height:64px;object-fit:contain";
+    notice.append(mascot,el("h3",null,"奶蛙正在整理大家的評分！"),el("p",null,"感謝大家的熱情參與，目前統計資料正在整理中。"),el("p",null,"統計結果預計每兩小時更新一次，期間仍歡迎提交廁所評分及使用回饋。"),el("small",null,"敬請期待奶蛙的最新排行榜 💛"));
+    box.append(notice);continue;
+  }
   const sources=["after_rating","after_tarot"], all=[0,0,0,0,0];
   for(const k of sources) (feedbackStats[k]||all.map(()=>0)).forEach((v,i)=>all[i]+=v);
   const n=all.reduce((a,b)=>a+b,0), pct=x=>n?(100*x/n).toFixed(1)+"%":"—";
