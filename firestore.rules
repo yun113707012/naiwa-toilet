@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ratings/{ratingId} {
+      allow read: if false;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasAll(['uid','toilet','dimension','score','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','toilet','dimension','score','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.toilet in ['b01','b02','b03','b04','b05','b06','b07','b08','b09','b10','b11','b12']
+        && request.resource.data.dimension in ['clean','smell','space','facility']
+        && request.resource.data.score is int
+        && request.resource.data.score >= 1
+        && request.resource.data.score <= 5
+        && request.resource.data.updatedAt == request.time
+        && ratingId == request.auth.uid + '_' + request.resource.data.toilet + '_' + request.resource.data.dimension;
+      allow delete: if false;
+    }
+    match /feedback/{feedbackId} {
+      allow read: if false;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasAll(['uid','source','score','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','source','score','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.source in ['after_rating','after_tarot']
+        && request.resource.data.score is int
+        && request.resource.data.score >= 1 && request.resource.data.score <= 5
+        && request.resource.data.updatedAt == request.time
+        && feedbackId == request.auth.uid + '_' + request.resource.data.source;
+      allow delete: if false;
+    }
+  }
+}

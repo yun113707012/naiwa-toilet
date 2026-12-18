@@ -329,7 +329,7 @@ footer{padding-block:20px 34px;text-align:center;color:var(--muted);font-size:13
         <div class="board-foot"><span id="voteSum">還沒有人評分</span><a class="btn ghost" style="font-size:14px;padding:6px 16px" href="#rank">我也要評分</a></div>
       </section>
     </div>
-  </main>
+  <section class="panel public-stats" style="margin:20px auto;padding:20px;max-width:900px"></section></main>
 
   <!-- TAROT -->
   <main id="v-tarot" class="tarot-page" hidden>
@@ -363,7 +363,7 @@ footer{padding-block:20px 34px;text-align:center;color:var(--muted);font-size:13
       <div class="filters" id="sorts"></div>
       <div class="full" id="fullList"></div>
     </section>
-  </main>
+  <section class="panel public-stats" style="margin:20px auto;padding:20px"></section></main>
 
   <footer>奶蛙找廁所・校園廁所評鑑・目前開放商學院大樓 1–12 樓評分</footer>
 </div>
@@ -372,7 +372,7 @@ footer{padding-block:20px 34px;text-align:center;color:var(--muted);font-size:13
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const firebaseConfig = {
  apiKey: "AIzaSyDaQj4C0ZM4yKp6cVB-FzDpis8phySZX-Y",
  authDomain: "naiwa-toilet.firebaseapp.com",
@@ -425,6 +425,7 @@ let mine = {};         // id -> {clean:1..5, smell:1..5, space:1..5, facility:1.
 let openId = null;     // 排行頁目前展開評分的廁所
 let sortKey = "all";   // 排行頁排序面向
 let voters = 0;
+let snapshotReady = false, snapshotTime = "", feedbackStats = {};
 let ready = false;     // first non-cache snapshot arrived
 let db = null, myId = null, writing = Promise.resolve();
 
@@ -472,7 +473,7 @@ async function saveFeedback(source,n){
   feedbackBusy.add(source); render();
   try{
     await setDoc(doc(db,"feedback",myId+"_"+source),{uid:myId,source,score:n,updatedAt:serverTimestamp()});
-    feedback[source]=n; toast("謝謝你的回饋，呱！");
+    feedback[source]=n; saveLocal(); toast("謝謝你的回饋，呱！");
   }catch(e){console.error(e);toast("回饋送出失敗，請再試一次");}
   finally{feedbackBusy.delete(source);render();}
 }
@@ -486,7 +487,7 @@ function ratePanel(t){
     line.append(lab,st); box.append(line);
   });
   const done=DIMS.filter(d=>my[d.k]).length;
-  box.append(el("div","rate-note", !db?"尚未連上評分服務，請重新整理。":!ready?"讀取評分中…":done?`你已評 ${done}/4 項，隨時可以改。`:"四項可以分開打星，不想評的先跳過也沒關係。"));
+  box.append(el("div","rate-note", !db?"尚未連上評分服務，請重新整理。":!ready?"連線中…":done?`你已評 ${done}/4 項，隨時可以改。`:"四項可以分開打星，不想評的先跳過也沒關係。"));
   if(done===DIMS.length) box.append(feedbackPanel("after_rating"));
   return box;
 }
@@ -498,7 +499,7 @@ function rowEl(t, r, full){
   const chips=dimChips(t); if(chips) nm.append(chips);
   row.append(nm);
   const sc=el("div","score");
-  if(t.avg==null){ sc.append(el("span","new","等你評分")); }
+  if(t.avg==null){ sc.append(el("span","new",snapshotReady?"等你評分":"統計待更新")); }
   else { sc.append(el("strong",null,t.avg.toFixed(1)), el("small",null,`★ · ${t.count} 人`)); }
   if(full){ const b=el("button","rate-toggle",open?"收起":"我要評分"); b.type="button"; b.setAttribute("aria-expanded",String(open)); b.onclick=()=>{ openId=open?null:t.id; render(); }; sc.append(b); }
   row.append(sc);
@@ -520,6 +521,9 @@ function render(){
   // summary
   const total=Object.values(agg).reduce((s,a)=>s+DIMS.reduce((x,d)=>x+(a[d.k]?a[d.k].count:0),0),0);
   $("#voteSum").textContent = total ? `${voters} 人評了 ${total} 個項目` : (ready?"還沒有人評分，來當第一個！":"讀取評分中…");
+  if(!snapshotReady) $("#voteSum").textContent="統計尚未發布，仍可匿名評分。";
+  else $("#voteSum").textContent += "（統計快照）";
+  renderStats();
   // full list
   const fl=$("#fullList"); fl.replaceChildren();
   ranked(sortKey).forEach((t,i)=>{ fl.append(rowEl(t,i+1,true)); });
@@ -528,7 +532,7 @@ function render(){
 }
 
 function setLive(state){
-  ["#live1","#live2"].forEach(s=>{ const e=$(s); e.classList.toggle("off",state!=="on"); e.lastElementChild.textContent = state==="on"?"即時更新":state==="slow"?"連線較慢":state==="none"?"尚未連線":"連線中"; });
+  ["#live1","#live2"].forEach(s=>{ const e=$(s); e.classList.toggle("off",state!=="on"); e.lastElementChild.textContent = state==="on"?"可匿名評分":state==="slow"?"連線較慢":state==="none"?"尚未連線":"連線中"; });
 }
 
 async function vote(id,k,n){
@@ -537,6 +541,7 @@ async function vote(id,k,n){
   const dn=DIMS.find(d=>d.k===k).n;
   writing=writing.then(async()=>{
     await setDoc(doc(db,"ratings",myId+"_"+id+"_"+k), {uid:myId, toilet:id, dimension:k, score:n, updatedAt:serverTimestamp()});
+    (mine[id]??={})[k]=n; saveLocal(); render();
     toast(`已送出：${dn} ${n} 星`);
   }).catch(e=>{ console.error(e); toast("送出失敗，請再試一次"); });
 }
@@ -559,6 +564,7 @@ function deal(){
   });
 }
 function showResult(){
+  if(!current) return;
   const {t,a}=current, r=$("#result"); r.replaceChildren();
   const bc=el("div","big-card"); bc.append(el("span","num",a[0])); bc.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 60 70" aria-hidden="true"><use href="#loo"/></svg>'); bc.append(el("span","arc",a[1]), el("span","en",a[2]));
   const info=el("div"); info.append(el("div","eyebrow","奶蛙的指引"), el("h2",null,t.b));
@@ -572,7 +578,7 @@ function renderRate(){
   const rb=$("#rateBox"); if(!rb||!current) return; const t=current.t; rb.replaceChildren();
   const a=agg[t.id], o=overall(a), cur=el("div","cur");
   if(o!=null){ cur.append(document.createTextNode("目前綜合 "), el("strong",null,o.toFixed(1)), document.createTextNode(` ★（${a.n} 人評分）`)); }
-  else cur.textContent="這間還沒有人評分過。";
+  else cur.textContent=snapshotReady?"這間還沒有人評分過。":"統計尚未發布，仍可評分。";
   rb.append(cur);
   const chips=dimChips(t); if(chips) rb.append(chips);
   rb.append(el("h3",null,"上完了嗎？四個面向各打幾顆星"), ratePanel(t), feedbackPanel("after_tarot"));
@@ -594,37 +600,27 @@ window.addEventListener("hashchange",route);
 $("#reshuffle").onclick=deal;
 route(); render();
 
-/* ===== live data ===== */
-(async()=>{
-  let timer;
-  try {
-    const app=initializeApp(firebaseConfig), auth=getAuth(app);
-    await auth.authStateReady();
-    const user=auth.currentUser || (await signInAnonymously(auth)).user;
-    myId=user.uid; db=getFirestore(app);
-    for(const source of ["after_rating","after_tarot"]){
-      onSnapshot(doc(db,"feedback",myId+"_"+source), snap=>{
-        if(!snap.metadata.hasPendingWrites){if(snap.exists()) feedback[source]=snap.data().score; else delete feedback[source]; render();}
-      },err=>console.error("Feedback read failed",err));
-    }
-    timer=setTimeout(()=>setLive("slow"),10000);
-    onSnapshot(collection(db,"ratings"), {includeMetadataChanges:true}, snap=>{
-      const next={}, own={}, people=new Set(), perFloor={};
-      snap.docs.forEach(record=>{
-        const {uid,toilet:id,dimension:k,score:n}=record.data();
-        if(!byId[id]||!DIMS.some(d=>d.k===k)||!Number.isInteger(n)||n<1||n>5||typeof uid!=="string") return;
-        const a=(next[id]??={n:0}), x=(a[k]??={sum:0,count:0});
-        x.sum+=n; x.count++;
-        (perFloor[id]??=new Set()).add(uid); people.add(uid);
-        if(uid===myId && !record.metadata.hasPendingWrites) (own[id]??={})[k]=n;
-      });
-      for(const id of Object.keys(next)) next[id].n=perFloor[id].size;
-      agg=next; mine=own; voters=people.size;
-      if(!snap.metadata.fromCache){ ready=true; clearTimeout(timer); setLive("on"); }
-      render();
-    },err=>{ console.error(err); clearTimeout(timer); ready=false; setLive("slow"); render(); $("#voteSum").textContent="排行榜暫時連不上，請檢查資料庫權限"; });
-  } catch(err){ console.error(err); clearTimeout(timer); ready=false; setLive("none"); render(); $("#voteSum").textContent="連線失敗，請重新整理或聯絡管理者"; }
-})();
-</script>
-
-</body></html>
+/* ===== low-read mode ===== */
+function saveLocal(){try{localStorage.setItem("naiwa-own-"+myId,JSON.stringify({mine,feedback}));}catch(e){}}
+function renderStats(){
+ for(const box of document.querySelectorAll(".public-stats")){
+  box.replaceChildren(el("h2",null,"網站有幫助嗎？"));
+  if(!snapshotReady){box.append(el("p",null,"統計尚未發布，歡迎先留下回饋。"));continue;}
+  const sources=["after_rating","after_tarot"], all=[0,0,0,0,0];
+  for(const k of sources) (feedbackStats[k]||all.map(()=>0)).forEach((v,i)=>all[i]+=v);
+  const n=all.reduce((a,b)=>a+b,0), pct=x=>n?(100*x/n).toFixed(1)+"%":"—";
+  box.append(el("p",null,`共 ${n} 份回饋｜平均 ${n?(all.reduce((a,b,i)=>a+b*(i+1),0)/n).toFixed(2):"—"} / 5`),el("p",null,`有幫助（4–5 星）：${pct(all[3]+all[4])}｜普通（3 星）：${pct(all[2])}｜較無幫助（1–2 星）：${pct(all[0]+all[1])}`));
+  for(let i=4;i>=0;i--){const row=el("div",null,`${i+1} 星：${all[i]} 份`);const bar=el("div");bar.style.cssText=`height:9px;background:#e5b94c;border-radius:8px;width:${n?100*all[i]/n:0}%;margin:4px 0 8px`;box.append(row,bar);}
+  for(const k of sources){const a=feedbackStats[k]||[0,0,0,0,0], c=a.reduce((x,y)=>x+y,0);box.append(el("p",null,`${k==="after_rating"?"廁所評分後":"塔羅抽牌後"}：${c} 份，有幫助 ${c?(100*(a[3]+a[4])/c).toFixed(1)+"%":"—"}`));}
+  box.append(el("small",null,"統計更新時間："+new Date(snapshotTime).toLocaleString("zh-TW")+"；非即時，回饋份數不等於人數。"));
+ }
+}
+(async()=>{try{const r=await fetch("./stats.json",{cache:"no-cache"});if(!r.ok)throw Error("snapshot unavailable");const x=await r.json();if(x.version!==1)throw Error("snapshot unavailable");agg=x.agg;voters=x.voters;feedbackStats=x.feedback;snapshotTime=x.updatedAt;snapshotReady=true;render();}catch(e){console.warn(e);}})();
+(async()=>{try{
+ const app=initializeApp(firebaseConfig),auth=getAuth(app);await auth.authStateReady();
+ const user=auth.currentUser||(await signInAnonymously(auth)).user;myId=user.uid;db=getFirestore(app);
+ try{const local=JSON.parse(localStorage.getItem("naiwa-own-"+myId)||"{}");mine=local.mine||{};Object.assign(feedback,local.feedback||{});}catch(e){}
+ ready=true;setLive("on");render();
+ // No Firestore reads on public pages. Existing votes can still be overwritten safely.
+ }catch(e){console.error(e);setLive("none");render();}})();
+</script></body></html>
